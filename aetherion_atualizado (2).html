@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universidade de Aetherion</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{--bg:#090b12;--panel:#111622;--panel2:#171e2d;--gold:#c5a66b;--gold2:#ead4a2;--text:#eee9df;--muted:#9a9aa7;--line:#303445;--red:#a94c54}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202438 0%,#090b12 60%);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:6px}button:hover{border-color:var(--gold);color:var(--gold2)}button.primary{background:var(--gold);color:#15120c;border:0;font-weight:bold}button.danger{border-color:#763e48;color:#e49b9e}
+header{border-bottom:1px solid var(--line);padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#090b12ef;position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:14px}.crest{font-size:35px;color:var(--gold)}.brand h1{font:600 19px Cinzel,serif;margin:0;color:var(--gold2)}.brand small{color:var(--muted);letter-spacing:2px;font-size:9px}
+nav{display:flex;gap:8px;flex-wrap:wrap}main{max-width:1150px;margin:auto;padding:30px 20px 70px}.hero{text-align:center;padding:48px 15px 40px}.hero .symbol{font-size:65px;color:var(--gold)}.hero h2{font:500 clamp(28px,5vw,48px) Cinzel,serif;color:var(--gold2);margin:15px 0}.hero p{color:var(--muted);letter-spacing:1px;font-size:12px}
+.section{display:none;animation:fade .3s}.section.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}h3{font:500 23px Cinzel,serif;color:var(--gold2)}.card{background:linear-gradient(145deg,#151b29,#101520);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}.stat{font:500 30px Cinzel,serif;color:var(--gold2);margin-top:8px}.muted{color:var(--muted);font-size:13px}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}input,select,textarea{width:100%;background:#090d16;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:6px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:80px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:13px 9px;border-bottom:1px solid var(--line)}th{color:var(--gold);font-weight:500}.house{border-left:3px solid var(--gold)}.house h4{font:18px Cinzel,serif;margin:0 0 8px}.badge{font-size:10px;letter-spacing:1px;padding:5px 8px;border:1px solid var(--gold);color:var(--gold2);border-radius:4px}.notice{padding:13px;border-left:2px solid var(--gold);background:#1a1c27;margin:10px 0}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}.profile-field{background:#0c111b;border:1px solid var(--line);border-radius:7px;padding:12px}.profile-field small{display:block;color:var(--gold);font-size:10px;letter-spacing:1px;margin-bottom:6px}.profile-field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:30px;border-top:1px solid var(--line)}.status{padding:10px 13px;border:1px solid var(--line);border-radius:7px;margin:12px 0;color:var(--muted);font-size:13px}.status.error{border-color:#763e48;color:#e49b9e}.status.ok{border-color:#557c61;color:#a7d6b3}.topuser{font-size:12px;color:var(--muted);max-width:240px;overflow-wrap:anywhere}
+.authbox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.authbox input{width:150px;padding:8px;font-size:11px}.authbox button{padding:8px;font-size:11px}.history-item{border-left:2px solid var(--gold);padding:10px 14px;margin:10px 0;background:#151b29}.status-active{color:#9bd2a7}.status-suspended,.status-expelled{color:#e49b9e}.status-archived{color:#aaa}@media print{body{background:white;color:#111}.no-print,header,footer{display:none!important}main{max-width:none;padding:0}.card{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted{color:#444}h3{color:#222}}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}nav{width:100%}nav button{flex:1;font-size:11px;padding:9px 5px}main{padding:15px 12px 50px}.hero{padding:35px 5px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="crest">✦</div><div><h1>AETHERION</h1><small>UNIVERSIDADE DAS ARTES SOBRENATURAIS</small></div></div>
+ <div>
+  <nav>
+   <button onclick="show('home')">Início</button><button onclick="show('houses')">Casas</button>
+   <button onclick="show('students')">Alunos</button><button onclick="show('portal')">Meu portal</button>
+   <button id="adminNav" class="hidden" onclick="show('admin')">Administração</button>
+   <button id="loginButton" class="primary" onclick="signIn()">Entrar com Google</button>
+   <button id="logoutButton" class="hidden" onclick="signOut()">Sair</button>
+  </nav>
+  <div id="userLabel" class="topuser"></div>
+  <div class="authbox no-print" id="sharedLoginBox">
+   <input id="sharedEmail" type="email" placeholder="E-mail da Administração" autocomplete="username">
+   <input id="sharedPassword" type="password" placeholder="Senha administrativa" autocomplete="current-password">
+   <button class="primary" onclick="signInAdmin()">Acesso administrativo</button>
+  </div>
+ </div>
+</header>
+<main>
+<section id="home" class="section active">
+ <div class="hero"><div class="symbol">✧</div><h2>Universidade de Aetherion</h2><p>SCIENTIA ULTRA LIMITES</p><p>O conhecimento começa onde termina o impossível.</p>
+ <div class="actions" style="justify-content:center"><button class="primary" onclick="show('students')">Consultar registros</button><button onclick="show('houses')">Conhecer as casas</button></div></div>
+ <div class="grid">
+  <div class="card"><div class="muted">ALUNOS MATRICULADOS</div><div class="stat" id="countStudents">—</div></div>
+  <div class="card"><div class="muted">CASAS ACADÊMICAS</div><div class="stat">04</div></div>
+  <div class="card"><div class="muted">ANO LETIVO</div><div class="stat" id="year"></div></div>
+ </div>
+ <div class="card"><h3>Comunicados institucionais</h3><div id="homeNotices" class="muted">Carregando comunicados...</div></div>
+ <div class="card"><h3>Sobre Aetherion</h3><p class="muted">Fundada há aproximadamente sete séculos pelos Sete Arquitetos, a Universidade de Aetherion foi construída sobre o Núcleo de Convergência. Seu propósito é estudar, compreender e orientar aqueles que manifestam habilidades além dos limites conhecidos.</p></div>
+ <div id="globalStatus" class="status">Conectando ao Supabase...</div>
+</section>
+<section id="houses" class="section"><h3>As Quatro Casas</h3><p class="muted">Cada estudante pertence a uma das quatro tradições acadêmicas.</p><div id="houseCards" class="grid"></div><div class="card"><h3>Ranking das casas</h3><div id="ranking" class="muted">Carregando...</div></div></section>
+<section id="students" class="section"><h3>Registro Acadêmico</h3><p class="muted">Pesquise estudantes e professores pelo nome, apelido ou número de matrícula. Os registros só aparecem depois que você fizer uma pesquisa.</p><div class="card"><label>Pesquisar estudantes e professores</label><input id="searchStudent" placeholder="Digite nome, apelido ou matrícula..." oninput="renderStudents()"></div><div id="studentList"></div><div id="studentProfile" class="hidden"></div></section>
+<section id="portal" class="section"><h3>Meu portal acadêmico</h3><div id="portalContent" class="card"><p class="muted">Entre com sua conta Google para consultar seu registro.</p></div></section>
+<section id="admin" class="section"><h3>Administração Central</h3><div id="adminDenied" class="card"><p class="muted">Entre com sua conta Google proprietária ou com as credenciais administrativas compartilhadas.</p></div>
+<div id="adminPanel" class="hidden">
+ <div class="grid"><div class="card"><div class="muted">MATRÍCULAS</div><div class="stat" id="adminCount">0</div></div><div class="card"><div class="muted">COMUNICADOS</div><div class="stat" id="noticeCount">0</div></div></div>
+ <div class="card"><h3>Registrar estudante</h3><p class="muted">O estudante precisa entrar com Google primeiro. Para vincular a conta, peça o UUID exibido no portal do estudante.</p>
+  <div class="formgrid">
+   <div><label>Nome completo</label><input id="newName" placeholder="Nome do personagem"></div>
+   <div><label>Apelido (opcional)</label><input id="newNickname" placeholder="Ex.: Ricardinho"></div>
+   <div><label>Matrícula</label><input id="newId" placeholder="A-2026-001"></div>
+   <div><label>UUID da conta Google (opcional)</label><input id="newUserId" placeholder="UUID do usuário"></div>
+   <div><label>Casa</label><select id="newHouse"><option value="solarium">Solarium</option><option value="noctem">Noctem</option><option value="vigil">Vigil</option><option value="paradox">Paradox</option></select></div>
+   <div><label>Ano acadêmico</label><select id="newYear"><option value="1">1º ano</option><option value="2">2º ano</option><option value="3">3º ano</option><option value="4">4º ano</option><option value="5">5º ano</option></select></div>
+   <div><label>Origem do poder</label><select id="newOrigin"><option>Inata</option><option>Arcana</option><option>Dimensional</option><option>Pactuada</option><option>Artificial</option><option>Mista</option></select></div>
+   <div><label>Descrição dos poderes</label><textarea id="newPower" placeholder="Descreva as habilidades do personagem"></textarea></div>
+   <div><label>Biografia pública</label><textarea id="newBiography" placeholder="História, personalidade e informações que todos podem conhecer"></textarea></div>
+   <div><label>Situação</label><select id="newStatus"><option value="active">Ativa</option></select></div>
+  </div><div class="actions"><button class="primary" onclick="addStudent()">Cadastrar estudante</button></div>
+ </div>
+ <div class="card"><h3>Gerenciar estudantes</h3><label>Pesquisar estudante por nome, apelido ou matrícula</label><input id="manageStudentSearch" placeholder="Ex.: Ricardo, Ricardinho ou A-2026-001" oninput="renderAdminPeople()"><div id="adminStudents"></div></div>
+ <div class="card"><h3>Arquivo e histórico acadêmico</h3><p class="muted">Pesquise estudantes atuais e antigos. Motivos disciplinares e detalhes do histórico aparecem somente nesta área administrativa.</p><label>Pesquisar aluno ou professor por nome, apelido ou matrícula</label><input id="historySearch" placeholder="Ex.: Professor Ricardo, Ricardinho ou P-A-001" oninput="renderAcademicSearch()"><div id="academicSearchResults"></div><div id="academicHistoryDetail"></div></div>
+ <div class="card"><h3>Corpo docente</h3><div class="formgrid"><div><label>Nome do professor</label><input id="profName" placeholder="Nome completo"></div><div><label>Apelido (opcional)</label><input id="profNickname" placeholder="Ex.: Ricardinho"></div><div><label>Matrícula funcional</label><input id="profCode" placeholder="P-A-001"></div><div><label>Especialidade</label><input id="profSpecialty" placeholder="Ex.: Artes Arcanas"></div><div><label>UUID da conta Google (opcional)</label><input id="profUserId" placeholder="UUID do professor"></div></div><label>Biografia</label><textarea id="profBiography" placeholder="Informações do professor"></textarea><div class="actions"><button class="primary" onclick="addProfessor()">Cadastrar professor</button></div><label>Pesquisar professor por nome ou matrícula</label><input id="manageProfessorSearch" placeholder="Nome ou matrícula funcional..." oninput="renderProfessorManagement()"><div id="professorList"></div></div>
+ <div class="card"><h3>Registrar pontos das casas</h3><div class="formgrid"><div><label>Casa</label><select id="pointHouse"><option value="solarium">Solarium</option><option value="noctem">Noctem</option><option value="vigil">Vigil</option><option value="paradox">Paradox</option></select></div><div><label>Quantidade de pontos</label><input type="number" id="pointAmount" value="10"></div></div><label>Motivo</label><input id="pointReason" placeholder="Ex.: Vitória em competição"><button class="primary" onclick="addPoints()">Registrar pontos</button></div>
+ <div class="card"><h3>Publicar comunicado</h3><label>Título</label><input id="noticeTitle" placeholder="Título"><label>Mensagem</label><textarea id="noticeText" placeholder="Mensagem aos estudantes"></textarea><button class="primary" onclick="addNotice()">Publicar comunicado</button><div id="adminNotices"></div></div>
+ <div class="card"><h3>Registrar nota</h3><p class="muted">A nota é vinculada a uma disciplina e à matrícula do estudante.</p><label>Estudante</label><select id="gradeStudent"></select><div class="formgrid"><div><label>Disciplina</label><input id="gradeSubject" placeholder="Ex.: Fundamentos Arcanos"></div><div><label>Nota (0 a 10)</label><input id="gradeValue" type="number" min="0" max="10" step="0.1"></div></div><label>Feedback (opcional)</label><textarea id="gradeFeedback"></textarea><button class="primary" onclick="addGrade()">Salvar nota</button></div>
+</div></section>
+</main>
+<footer>UNIVERSIDADE DE AETHERION<p>Scientia Ultra Limites · Registro Acadêmico</p></footer>
+<script>
+// CONFIGURAÇÃO PÚBLICA DO PROJETO SUPABASE
+const SUPABASE_URL = "https://rqhkrkcrjdfnzmbkulhm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3m1Yhfbm1o05tTsRG9Qmkw_8bGElEzv";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null, currentRole = null, studentsCache = [], housesCache = [], professorsCache = [], publicPeopleCache = [];
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function status(msg,type=""){const el=document.getElementById("globalStatus");if(el){el.textContent=msg;el.className="status "+type;}}
+function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="portal")loadPortal();if(id==="admin")loadAdmin();}
+async function signIn(){const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)alert("Não foi possível iniciar o login: "+error.message);}
+async function signInAdmin(){const email=document.getElementById("sharedEmail").value.trim(),password=document.getElementById("sharedPassword").value;if(!email||!password)return alert("Informe o e-mail e a senha administrativa.");const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return alert("Acesso administrativo não autorizado: "+error.message);currentUser=data.user;const {data:roleData,error:roleError}=await db.from("aetherion_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle();if(roleError)return alert("Não foi possível verificar a permissão administrativa: "+roleError.message);currentRole=roleData?.role||"student";document.getElementById("sharedPassword").value="";updateAuthUI();if(currentRole!=="admin"){await db.auth.signOut();currentUser=null;currentRole=null;updateAuthUI();return alert("Esta conta não possui autorização administrativa.");}show("admin");}
+async function signOut(){await db.auth.signOut();location.reload();}
+function statusLabel(v){return ({active:"Ativo",suspended:"Suspenso",expelled:"Expulso",withdrawn:"Desistente",transferred:"Transferido",graduated:"Formado",archived:"Arquivado",inactive:"Inativo",enrolled:"Matriculado",completed:"Concluído",failed:"Reprovado"})[v]||v||"Não informado";}
+async function init(){
+ document.getElementById("year").textContent=new Date().getFullYear();
+ const {data:{session},error}=await db.auth.getSession();if(error)status(error.message,"error");
+ currentUser=session?.user||null;
+ if(currentUser){const {data:roleData,error:roleError}=await db.from("aetherion_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle();if(roleError)console.warn(roleError);currentRole=roleData?.role||"student";}
+ updateAuthUI();await loadPublicData();
+ db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;currentRole=null;if(currentUser){const {data}=await db.from("aetherion_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle();currentRole=data?.role||"student";}updateAuthUI();await loadPublicData();});
+}
+function updateAuthUI(){
+ document.getElementById("loginButton").classList.toggle("hidden",!!currentUser);
+ document.getElementById("logoutButton").classList.toggle("hidden",!currentUser);
+ document.getElementById("sharedLoginBox").classList.toggle("hidden",!!currentUser);
+ document.getElementById("adminNav").classList.toggle("hidden",currentRole!=="admin");
+ document.getElementById("userLabel").textContent=currentUser?(currentUser.email||currentUser.id):"Visitante";
+ if(currentUser)status("Conectado como "+(currentUser.email||"usuário autenticado"),"ok");
+}
+async function loadPublicData(){
+ const [s,h,n,p]=await Promise.all([
+  db.from("aetherion_students").select("id",{count:"exact",head:true}).eq("status","active"),
+  db.from("aetherion_houses").select("id,name,description,points").order("name"),
+  db.from("aetherion_notices").select("id,title,content,category,created_at").eq("published",true).order("created_at",{ascending:false}).limit(5),
+  db.from("aetherion_house_points").select("house_id,points")
+ ]);
+ if(s.error)status("Erro ao carregar alunos: "+s.error.message,"error");else{document.getElementById("countStudents").textContent=s.count??0;renderStudents();}
+ if(h.error)console.warn("Casas:",h.error.message);else housesCache=h.data||[];
+ renderHouses(p.data||[]);
+ if(n.error){document.getElementById("homeNotices").textContent="Não foi possível carregar comunicados.";}else{document.getElementById("homeNotices").innerHTML=(n.data||[]).map(x=>`<div class="notice"><b>${esc(x.title)}</b><p>${esc(x.content)}</p><small class="muted">${new Date(x.created_at).toLocaleDateString("pt-BR")}</small></div>`).join("")||"Nenhum comunicado publicado.";}
+}
+function renderHouses(pointRows){
+ const colors={solarium:"#c99a4c",noctem:"#9280bd",vigil:"#65a77d",paradox:"#a16cbd"};
+ const sums={};for(const r of pointRows)sums[r.house_id]=(sums[r.house_id]||0)+Number(r.points||0);
+ const fallback=[{id:"solarium",name:"Solarium",description:"A casa da Manifestação. Seus membros dominam a expressão, criação e projeção de poderes."},{id:"noctem",name:"Noctem",description:"A casa da Compreensão. Seus membros investigam os mistérios, a mente e os segredos da magia."},{id:"vigil",name:"Vigil",description:"A casa da Preservação. Seus membros valorizam proteção, equilíbrio e resistência."},{id:"paradox",name:"Paradox",description:"A casa da Transformação. Seus membros exploram mudanças, dimensões e possibilidades."}];
+ const list=housesCache.length?housesCache:fallback;
+ document.getElementById("houseCards").innerHTML=list.map(h=>`<div class="card house" style="border-left-color:${colors[h.id]||"var(--gold)"}"><h4>${esc(h.name)}</h4><p class="muted">${esc(h.description||"")}</p><div class="stat">${sums[h.id]??h.points??0}</div><small class="muted">PONTOS</small></div>`).join("");
+ const sorted=list.map(h=>({name:h.name,points:sums[h.id]??h.points??0})).sort((a,b)=>b.points-a.points);
+ document.getElementById("ranking").innerHTML=sorted.map((h,i)=>`<div class="notice"><b>${i+1}º — ${esc(h.name)}</b><span style="float:right;color:var(--gold2)">${h.points} pontos</span></div>`).join("");
+}
+let publicSearchTimer=null;
+function renderStudents(){
+ clearTimeout(publicSearchTimer);
+ const input=document.getElementById("searchStudent"),root=document.getElementById("studentList"),q=(input?.value||"").trim();
+ if(!q){root.innerHTML='<div class="card muted">Digite um nome, apelido ou matrícula para consultar o registro.</div>';document.getElementById("studentProfile").classList.add("hidden");return;}
+ if(q.length<2){root.innerHTML='<div class="card muted">Digite pelo menos 2 caracteres para pesquisar.</div>';return;}
+ root.innerHTML='<div class="card muted">Pesquisando registros...</div>';
+ publicSearchTimer=setTimeout(async()=>{
+  const {data,error}=await db.rpc("aetherion_search_people",{p_query:q});
+  if(error){root.innerHTML=`<div class="card status error">Erro na pesquisa: ${esc(error.message)}. Verifique se a função de pesquisa foi criada no Supabase.</div>`;return;}
+  publicPeopleCache=data||[];
+  root.innerHTML=publicPeopleCache.map(p=>`<div class="card"><span class="badge">${p.person_type==="professor"?"CORPO DOCENTE":"ESTUDANTE"}</span><h3>${esc(p.full_name)}</h3><p class="muted">${esc(p.registration_code)}${p.nickname?` · Apelido: ${esc(p.nickname)}`:""}${p.person_type==="student"?` · ${esc(houseName(p.house_id))} · ${esc(statusLabel(p.status))}`:` · ${esc(p.specialty||"Professor")}`}</p><button onclick="openPublicPerson('${p.person_type}','${p.id}')">Consultar registro</button></div>`).join("")||'<div class="card muted">Nenhum aluno ou professor encontrado.</div>';
+ },250);
+}
+function openPublicPerson(type,id){
+ const p=publicPeopleCache.find(x=>x.id===id&&x.person_type===type);if(!p)return;
+ const root=document.getElementById("studentProfile");
+ if(type==="student"){
+  const s={...p};const content=`<div class="card"><div class="actions" style="justify-content:space-between"><span class="badge">ESTUDANTE</span><button onclick="document.getElementById('studentProfile').classList.add('hidden')">Fechar</button></div><h3>${esc(s.full_name)}</h3><p class="muted">Matrícula: ${esc(s.registration_code)}${s.nickname?` · Apelido: ${esc(s.nickname)}`:""}</p><div class="profile-grid"><div class="profile-field"><small>ANO ACADÊMICO</small><p>${Number(s.academic_year)||"Não informado"}º ano</p></div><div class="profile-field"><small>CASA</small><p>${esc(houseName(s.house_id))}</p></div><div class="profile-field"><small>SITUAÇÃO</small><p>${esc(statusLabel(s.status))}</p></div></div><div class="profile-field"><small>PODERES E HABILIDADES</small><p>${esc(s.power_description||"Não informado.")}</p></div><div class="profile-field" style="margin-top:12px"><small>BIOGRAFIA</small><p>${esc(s.biography||"Nenhuma biografia cadastrada.")}</p></div></div>`;root.innerHTML=content;
+ }else{root.innerHTML=`<div class="card"><div class="actions" style="justify-content:space-between"><span class="badge">CORPO DOCENTE</span><button onclick="document.getElementById('studentProfile').classList.add('hidden')">Fechar</button></div><h3>${esc(p.full_name)}</h3><p class="muted">Matrícula funcional: ${esc(p.registration_code)}</p><div class="profile-field"><small>ESPECIALIDADE</small><p>${esc(p.specialty||"Não informada")}</p></div><div class="profile-field" style="margin-top:12px"><small>APRESENTAÇÃO</small><p>${esc(p.biography||"Nenhuma apresentação cadastrada.")}</p></div></div>`;}
+ root.classList.remove("hidden");
+}
+function openStudentProfile(id){
+ const s=studentsCache.find(x=>x.id===id);
+ if(!s)return alert("Registro não encontrado. Atualize a página e tente novamente.");
+ const content=`<div class="card"><div class="actions" style="justify-content:space-between"><span class="badge">${esc(houseName(s.house_id))}</span><button onclick="document.getElementById('studentProfile').classList.add('hidden')">Fechar</button></div><h3>${esc(s.full_name)}</h3><p class="muted">Matrícula: ${esc(s.registration_code)}</p><div class="profile-grid"><div class="profile-field"><small>ANO ACADÊMICO</small><p>${Number(s.academic_year)||"Não informado"}º ano</p></div><div class="profile-field"><small>ORIGEM DO PODER</small><p>${esc(s.origin||"Não informada")}</p></div><div class="profile-field"><small>SITUAÇÃO</small><p>${esc(statusLabel(s.status))}</p></div></div><div class="profile-field"><small>PODERES E HABILIDADES</small><p>${esc(s.power_description||"Nenhuma descrição cadastrada.")}</p></div><div class="profile-field" style="margin-top:12px"><small>BIOGRAFIA</small><p>${esc(s.biography||"Nenhuma biografia cadastrada.")}</p></div></div>`;
+ const modal=document.getElementById("studentProfile");
+ modal.innerHTML=content;
+ modal.classList.remove("hidden");
+}
+function houseName(id){return housesCache.find(h=>h.id===id)?.name||({solarium:"Solarium",noctem:"Noctem",vigil:"Vigil",paradox:"Paradox"}[id]||id||"Casa não definida");}
+async function loadPortal(){
+ const el=document.getElementById("portalContent");
+ if(!currentUser){el.innerHTML='<p class="muted">Entre com sua conta Google para consultar seu registro acadêmico.</p><button class="primary" onclick="signIn()">Entrar com Google</button>';return;}
+ el.innerHTML='<p class="muted">Carregando seu registro...</p>';
+ const {data:s,error}=await db.from("aetherion_students").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error){el.innerHTML=`<p class="status error">Erro ao consultar seu registro: ${esc(error.message)}</p>`;return;}
+ if(!s){el.innerHTML=`<h3>Conta autenticada</h3><p class="muted">Sua conta ainda não está vinculada a uma matrícula. Envie este UUID à administração para que seu registro seja associado:</p><p><b>${esc(currentUser.id)}</b></p><button onclick="copyId()">Copiar UUID</button>`;return;}
+ const {data:enroll,error:enErr}=await db.from("aetherion_enrollments").select("id,school_year,status,subject_id,aetherion_subjects(name)").eq("student_id",s.id);
+ if(enErr){el.innerHTML=`<p class="status error">Registro localizado, mas não foi possível carregar disciplinas: ${esc(enErr.message)}</p>`;return;}
+ let rows=[];
+ for(const e of (enroll||[])){const {data:g}=await db.from("aetherion_grades").select("title,grade,feedback,graded_at").eq("enrollment_id",e.id).order("graded_at",{ascending:false});for(const x of(g||[]))rows.push({subject:e.aetherion_subjects?.name||"Disciplina",...x});}
+ const avg=rows.length?(rows.reduce((a,b)=>a+Number(b.grade),0)/rows.length).toFixed(1):"—";
+ el.innerHTML=`<span class="badge">${esc(statusLabel(s.status))}</span><h3>${esc(s.full_name)}</h3><p class="muted">Matrícula: ${esc(s.registration_code)}</p><div class="grid"><div><small class="muted">CASA</small><p>${esc(houseName(s.house_id))}</p></div><div><small class="muted">ANO</small><p>${Number(s.academic_year)}º ano</p></div><div><small class="muted">ORIGEM DO PODER</small><p>${esc(s.origin)}</p></div><div><small class="muted">MÉDIA DAS NOTAS</small><div class="stat">${avg}</div></div></div><hr><h3>Boletim acadêmico</h3><div class="tablewrap"><table><thead><tr><th>Disciplina</th><th>Avaliação</th><th>Nota</th><th>Feedback</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.subject)}</td><td>${esc(r.title)}</td><td>${Number(r.grade).toFixed(1)}</td><td>${esc(r.feedback)}</td></tr>`).join("")||'<tr><td colspan="4">Nenhuma nota registrada.</td></tr>'}</tbody></table></div><hr><small class="muted">UUID da sua conta: ${esc(currentUser.id)}</small>`;
+}
+function copyId(){navigator.clipboard?.writeText(currentUser.id).then(()=>alert("UUID copiado."),()=>alert("UUID: "+currentUser.id));}
+async function loadAdmin(){
+ const allowed=currentRole==="admin";
+ document.getElementById("adminDenied").classList.toggle("hidden",allowed);
+ document.getElementById("adminPanel").classList.toggle("hidden",!allowed);
+ if(!allowed)return;
+ const {data:s,error:sErr}=await db.from("aetherion_students").select("*").order("full_name");
+ const {data:n,error:nErr}=await db.from("aetherion_notices").select("*").order("created_at",{ascending:false});
+ if(sErr)return alert("Erro ao carregar alunos: "+sErr.message);
+ studentsCache=s||[];document.getElementById("adminCount").textContent=studentsCache.filter(x=>x.status!=="archived").length;document.getElementById("noticeCount").textContent=(n||[]).length;
+ renderAdminPeople();
+ document.getElementById("gradeStudent").innerHTML=studentsCache.filter(x=>x.status!=="archived"&&x.status!=="expelled"&&x.status!=="withdrawn"&&x.status!=="transferred").map(x=>`<option value="${x.id}">${esc(x.full_name)} — ${esc(x.registration_code)}</option>`).join("");
+ document.getElementById("adminNotices").innerHTML=nErr?'<p class="muted">Não foi possível carregar comunicados.</p>':(n||[]).map(x=>`<div class="notice"><b>${esc(x.title)}</b><p>${esc(x.content)}</p><small class="muted">${x.published?"Publicado":"Rascunho"}</small><button class="danger" onclick="deleteNotice('${x.id}')">Excluir</button></div>`).join("");
+ renderAcademicSearch();await loadProfessors();
+}
+async function addStudent(){
+ const full_name=document.getElementById("newName").value.trim(),nickname=document.getElementById("newNickname").value.trim(),registration_code=document.getElementById("newId").value.trim(),user_id=document.getElementById("newUserId").value.trim()||null;
+ if(!full_name||!registration_code)return alert("Preencha nome e matrícula.");
+ if(user_id&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id))return alert("UUID da conta inválido.");
+ const payload={full_name,nickname,registration_code,user_id,house_id:document.getElementById("newHouse").value,academic_year:Number(document.getElementById("newYear").value),origin:document.getElementById("newOrigin").value,power_description:document.getElementById("newPower").value.trim(),biography:document.getElementById("newBiography").value.trim(),status:document.getElementById("newStatus").value};
+ const {error}=await db.from("aetherion_students").insert(payload);
+ if(error)return alert("Não foi possível cadastrar: "+error.message);
+ alert("Estudante cadastrado.");["newName","newNickname","newId","newUserId","newPower","newBiography"].forEach(id=>document.getElementById(id).value="");await loadPublicData();await loadAdmin();
+}
+async function linkStudent(id){
+ const s=studentsCache.find(x=>x.id===id);const uid=prompt("Cole o UUID que o estudante vê no próprio portal:",s?.user_id||"");if(uid===null)return;
+ if(uid&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid))return alert("UUID inválido.");
+ const {error}=await db.from("aetherion_students").update({user_id:uid||null}).eq("id",id);if(error)return alert("Erro ao vincular: "+error.message);alert("Vínculo atualizado.");await loadAdmin();
+}
+async function promptStudentStatus(id){const s=studentsCache.find(x=>x.id===id);if(!s)return;const options="active, suspended, expelled, withdrawn, transferred, graduated";const next=prompt("Nova situação (use exatamente uma opção):\n"+options,s.status||"active");if(next===null)return;const allowed=["active","suspended","expelled","withdrawn","transferred","graduated"];if(!allowed.includes(next.trim()))return alert("Situação inválida.");const reason=prompt("Motivo/observação obrigatória para o histórico:");if(reason===null||!reason.trim())return alert("Informe o motivo para registrar a alteração.");await changeStudentStatus(id,next.trim(),reason.trim());}
+async function changeStudentStatus(id,newStatus,reason){const {error}=await db.rpc("aetherion_change_student_status",{p_student_id:id,p_new_status:newStatus,p_reason:reason||"Atualização administrativa",p_effective_date:new Date().toISOString().slice(0,10)});if(error)return alert("Não foi possível atualizar a situação: "+error.message);alert("Situação e histórico atualizados.");await loadAdmin();await loadPublicData();}
+async function archiveStudent(id){const s=studentsCache.find(x=>x.id===id);if(!s)return;if(!confirm("Arquivar "+s.full_name+"? O registro, as notas e o histórico serão preservados."))return;const reason=prompt("Motivo do arquivamento:","Registro arquivado pela administração.");if(reason===null||!reason.trim())return alert("Informe o motivo do arquivamento.");await changeStudentStatus(id,"archived",reason.trim());}
+async function restoreStudent(id){const s=studentsCache.find(x=>x.id===id);if(!s)return;const reason=prompt("Motivo da restauração do registro:","Registro restaurado pela administração.");if(reason===null||!reason.trim())return;await changeStudentStatus(id,"active",reason.trim());}
+async function addPoints(){
+ const house_id=document.getElementById("pointHouse").value,points=Number(document.getElementById("pointAmount").value),reason=document.getElementById("pointReason").value.trim();
+ if(!Number.isInteger(points)||points===0)return alert("Informe uma quantidade inteira diferente de zero.");
+ const {error}=await db.from("aetherion_house_points").insert({house_id,points,reason:reason||"Registro acadêmico",awarded_by:currentUser.id});
+ if(error)return alert("Erro ao registrar pontos: "+error.message);alert("Pontuação registrada.");document.getElementById("pointReason").value="";await loadPublicData();
+}
+async function addNotice(){
+ const title=document.getElementById("noticeTitle").value.trim(),content=document.getElementById("noticeText").value.trim();if(!title||!content)return alert("Preencha título e mensagem.");
+ const {error}=await db.from("aetherion_notices").insert({title,content,category:"Institucional",published:true,author_id:currentUser.id});
+ if(error)return alert("Erro ao publicar: "+error.message);document.getElementById("noticeTitle").value="";document.getElementById("noticeText").value="";alert("Comunicado publicado.");await loadPublicData();await loadAdmin();
+}
+async function deleteNotice(id){if(!confirm("Excluir este comunicado?"))return;const {error}=await db.from("aetherion_notices").delete().eq("id",id);if(error)return alert(error.message);await loadAdmin();await loadPublicData();}
+async function addGrade(){
+ const student_id=document.getElementById("gradeStudent").value,subjectName=document.getElementById("gradeSubject").value.trim(),grade=Number(document.getElementById("gradeValue").value),feedback=document.getElementById("gradeFeedback").value.trim();
+ if(!student_id||!subjectName||!Number.isFinite(grade)||grade<0||grade>10)return alert("Selecione o estudante, informe a disciplina e uma nota de 0 a 10.");
+ const student=studentsCache.find(s=>s.id===student_id);if(!student)return alert("Estudante não encontrado.");
+ let {data:subject,error}=await db.from("aetherion_subjects").select("id").eq("name",subjectName).eq("academic_year",student.academic_year).maybeSingle();
+ if(error)return alert("Erro ao consultar disciplina: "+error.message);
+ if(!subject){const created=await db.from("aetherion_subjects").insert({name:subjectName,academic_year:student.academic_year,subject_type:"mandatory",professor_id:currentUser.id}).select("id").single();if(created.error)return alert("Erro ao criar disciplina: "+created.error.message);subject=created.data;}
+ let {data:enrollment,error:enError}=await db.from("aetherion_enrollments").select("id").eq("student_id",student_id).eq("subject_id",subject.id).eq("school_year",String(new Date().getFullYear())).maybeSingle();
+ if(enError)return alert("Erro ao consultar matrícula: "+enError.message);
+ if(!enrollment){const created=await db.from("aetherion_enrollments").insert({student_id,subject_id:subject.id,school_year:String(new Date().getFullYear()),status:"enrolled"}).select("id").single();if(created.error)return alert("Erro ao criar matrícula: "+created.error.message);enrollment=created.data;}
+ const {error:gradeError}=await db.from("aetherion_grades").insert({enrollment_id:enrollment.id,title:"Avaliação",grade,feedback,graded_by:currentUser.id});
+ if(gradeError)return alert("Erro ao salvar nota: "+gradeError.message);alert("Nota registrada.");document.getElementById("gradeSubject").value="";document.getElementById("gradeValue").value="";document.getElementById("gradeFeedback").value="";
+}
+
+async function renderAcademicSearch(){
+ const root=document.getElementById("academicSearchResults");if(!root)return;const q=(document.getElementById("historySearch")?.value||"").trim().toLowerCase();
+ if(!q){root.innerHTML='<p class="muted">Digite o nome, apelido ou matrícula para pesquisar alunos e professores, inclusive registros arquivados.</p>';return;}
+ const students=studentsCache.filter(s=>[s.full_name,s.nickname,s.registration_code].some(v=>(v||"").toLowerCase().includes(q)));
+ const professors=professorsCache.filter(p=>[p.full_name,p.nickname,p.registration_code,p.specialty].some(v=>(v||"").toLowerCase().includes(q)));
+ const items=[...students.map(s=>({type:"student",item:s})),...professors.map(p=>({type:"professor",item:p}))];
+ root.innerHTML=items.map(({type,item})=>type==="student"?`<div class="notice"><b>ALUNO · ${esc(item.full_name)}</b> · ${esc(item.registration_code)}${item.nickname?` · ${esc(item.nickname)}`:""} · ${esc(statusLabel(item.status))}<div class="actions"><button onclick="viewAcademicHistory('${item.id}')">Ver histórico escolar</button><button onclick="printStudentRecord('${item.id}')">Gerar PDF</button></div></div>`:`<div class="notice"><b>PROFESSOR · ${esc(item.full_name)}</b> · ${esc(item.registration_code)} · ${esc(item.specialty||"Sem especialidade")} · ${esc(statusLabel(item.status))}</div>`).join("")||(q?'<p class="muted">Nenhum aluno ou professor encontrado.</p>':'');
+}
+function renderAdminPeople(){
+ const root=document.getElementById("adminStudents");if(!root)return;const q=(document.getElementById("manageStudentSearch")?.value||"").trim().toLowerCase();
+ if(!q){root.innerHTML='<p class="muted">Digite o nome, apelido ou matrícula para localizar um estudante.</p>';return;}
+ const list=studentsCache.filter(x=>[x.full_name,x.nickname,x.registration_code].some(v=>(v||"").toLowerCase().includes(q)));
+ root.innerHTML=list.map(x=>`<div class="notice"><b>${esc(x.full_name)}</b> <span class="muted">${esc(x.registration_code)}</span>${x.nickname?` <span class="muted">· ${esc(x.nickname)}</span>`:""}<p class="muted">${esc(houseName(x.house_id))} · ${Number(x.academic_year)}º ano · ${esc(statusLabel(x.status))}</p><p class="muted">Conta vinculada: ${x.user_id?"Sim":"Não"}</p><div class="actions"><button onclick="linkStudent('${x.id}')">Vincular/alterar conta</button><button onclick="promptStudentStatus('${x.id}')">Alterar situação</button><button onclick="viewAcademicHistory('${x.id}')">Histórico</button><button onclick="printStudentRecord('${x.id}')">Imprimir histórico / PDF</button>${x.status==="archived"?`<button onclick="restoreStudent('${x.id}')">Restaurar</button>`:`<button class="danger" onclick="archiveStudent('${x.id}')">Excluir do sistema</button>`}</div></div>`).join("")||'<p class="muted">Nenhum estudante encontrado.</p>';
+}
+async function viewAcademicHistory(id){const s=studentsCache.find(x=>x.id===id);if(!s)return;const box=document.getElementById("academicHistoryDetail");box.innerHTML='<p class="muted">Carregando histórico...</p>';const {data:h,error}=await db.from("aetherion_student_status_history").select("previous_status,new_status,reason,effective_date,created_at").eq("student_id",id).order("created_at",{ascending:false});if(error){box.innerHTML=`<p class="status error">Erro ao carregar histórico: ${esc(error.message)}</p>`;return;}box.innerHTML=`<div class="card"><div class="actions" style="justify-content:space-between"><h3>${esc(s.full_name)}</h3><button onclick="printStudentRecord('${id}')">Imprimir / PDF</button></div><p class="muted">Matrícula: ${esc(s.registration_code)} · Situação atual: ${esc(statusLabel(s.status))}</p><h3>Movimentações acadêmicas</h3>${(h||[]).map(x=>`<div class="history-item"><b>${esc(statusLabel(x.previous_status))} → ${esc(statusLabel(x.new_status))}</b><p>${esc(x.reason||"Sem justificativa informada.")}</p><small class="muted">Data efetiva: ${esc(x.effective_date||"")} · Registrado em: ${new Date(x.created_at).toLocaleString("pt-BR")}</small></div>`).join("")||'<p class="muted">Nenhuma movimentação registrada ainda.</p>'}</div>`;}
+async function printStudentRecord(id){const s=studentsCache.find(x=>x.id===id);if(!s)return;const {data:h,error}=await db.from("aetherion_student_status_history").select("previous_status,new_status,reason,effective_date,created_at").eq("student_id",id).order("created_at");if(error)return alert("Erro ao gerar histórico: "+error.message);const {data:eRows}=await db.from("aetherion_enrollments").select("id,school_year,status,subject_id,aetherion_subjects(name)").eq("student_id",id);let grades=[];for(const e of(eRows||[])){const {data:g}=await db.from("aetherion_grades").select("title,grade,feedback,graded_at").eq("enrollment_id",e.id).order("graded_at");for(const x of(g||[]))grades.push({subject:e.aetherion_subjects?.name||"Disciplina",school_year:e.school_year,...x});}const w=window.open("","_blank");if(!w)return alert("Permita janelas pop-up para gerar o PDF.");w.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Histórico escolar - ${esc(s.full_name)}</title><style>body{font:14px Arial;margin:35px;color:#111}h1,h2{color:#222}table{width:100%;border-collapse:collapse;margin:15px 0}td,th{border:1px solid #bbb;padding:8px;text-align:left}small{color:#555}.item{border-left:3px solid #777;padding:8px 12px;margin:10px 0}</style><h1>UNIVERSIDADE DE AETHERION</h1><h2>Histórico Escolar</h2><p><b>Nome:</b> ${esc(s.full_name)}<br><b>Matrícula:</b> ${esc(s.registration_code)}<br><b>Casa:</b> ${esc(houseName(s.house_id))}<br><b>Ano acadêmico:</b> ${Number(s.academic_year)}º<br><b>Situação atual:</b> ${esc(statusLabel(s.status))}</p><h2>Histórico de situação</h2>${(h||[]).map(x=>`<div class="item"><b>${esc(statusLabel(x.previous_status))} → ${esc(statusLabel(x.new_status))}</b><p>${esc(x.reason||"")}</p><small>${esc(x.effective_date||"")}</small></div>`).join("")||"<p>Sem movimentações registradas.</p>"}<h2>Notas e avaliações</h2><table><thead><tr><th>Ano</th><th>Disciplina</th><th>Avaliação</th><th>Nota</th><th>Feedback</th></tr></thead><tbody>${grades.map(g=>`<tr><td>${esc(g.school_year)}</td><td>${esc(g.subject)}</td><td>${esc(g.title)}</td><td>${Number(g.grade).toFixed(1)}</td><td>${esc(g.feedback||"")}</td></tr>`).join("")||'<tr><td colspan="5">Nenhuma nota registrada.</td></tr>'}</tbody></table><p><small>Documento gerado pelo Registro Acadêmico de Aetherion em ${new Date().toLocaleString("pt-BR")}.</small></p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
+async function addProfessor(){const full_name=document.getElementById("profName").value.trim(),nickname=document.getElementById("profNickname").value.trim(),registration_code=document.getElementById("profCode").value.trim(),specialty=document.getElementById("profSpecialty").value.trim(),user_id=document.getElementById("profUserId").value.trim()||null,biography=document.getElementById("profBiography").value.trim();if(!full_name||!registration_code)return alert("Informe nome e matrícula funcional.");if(user_id&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id))return alert("UUID inválido.");const {error}=await db.from("aetherion_professors").insert({full_name,nickname,registration_code,specialty,biography,user_id,status:"active"});if(error)return alert("Erro ao cadastrar professor: "+error.message);["profName","profNickname","profCode","profSpecialty","profUserId","profBiography"].forEach(x=>document.getElementById(x).value="");await loadProfessors();alert("Professor cadastrado.");}
+async function loadProfessors(){const root=document.getElementById("professorList");if(!root)return;const {data,error}=await db.from("aetherion_professors").select("id,registration_code,full_name,nickname,specialty,status,user_id").order("full_name");if(error){root.innerHTML=`<p class="status error">Erro ao carregar professores: ${esc(error.message)}</p>`;return;}professorsCache=data||[];renderProfessorManagement();renderAcademicSearch();}
+function renderProfessorManagement(){const root=document.getElementById("professorList");if(!root)return;const q=(document.getElementById("manageProfessorSearch")?.value||"").trim().toLowerCase();if(!q){root.innerHTML='<p class="muted">Digite o nome ou a matrícula funcional para localizar um professor.</p>';return;}const list=professorsCache.filter(p=>[p.full_name,p.nickname,p.registration_code,p.specialty].some(v=>(v||"").toLowerCase().includes(q)));root.innerHTML=list.map(p=>`<div class="notice"><b>${esc(p.full_name)}</b> · ${esc(p.registration_code)}${p.nickname?` · ${esc(p.nickname)}`:""}<p class="muted">${esc(p.specialty||"Sem especialidade")} · ${esc(statusLabel(p.status))}</p><div class="actions"><button onclick="editProfessor('${p.id}')">Editar</button>${p.status==="active"?`<button class="danger" onclick="archiveProfessor('${p.id}')">Excluir / arquivar</button>`:`<button onclick="restoreProfessor('${p.id}')">Reativar</button>`}</div></div>`).join("")||'<p class="muted">Nenhum professor encontrado.</p>';}
+async function editProfessor(id){const {data:p,error}=await db.from("aetherion_professors").select("*").eq("id",id).single();if(error)return alert(error.message);const full_name=prompt("Nome do professor:",p.full_name);if(full_name===null)return;const nickname=prompt("Apelido:",p.nickname||"");if(nickname===null)return;const specialty=prompt("Especialidade:",p.specialty||"");if(specialty===null)return;const {error:upErr}=await db.from("aetherion_professors").update({full_name:full_name.trim(),nickname:nickname.trim(),specialty:specialty.trim()}).eq("id",id);if(upErr)return alert("Erro ao editar: "+upErr.message);await loadProfessors();}
+async function archiveProfessor(id){if(!confirm("Arquivar este professor? Os registros acadêmicos serão preservados."))return;const {error}=await db.from("aetherion_professors").update({status:"inactive"}).eq("id",id);if(error)return alert("Não foi possível arquivar: "+error.message);await loadProfessors();}
+async function restoreProfessor(id){const {error}=await db.from("aetherion_professors").update({status:"active"}).eq("id",id);if(error)return alert(error.message);await loadProfessors();}
+
+init().catch(e=>{console.error(e);status("Falha na inicialização: "+e.message,"error");});
+</script>
+</body>
+</html>
